@@ -117,6 +117,16 @@ function sha256Hex(bytes: Buffer): string {
 }
 
 const source = readFileSync(new URL("entry.png", import.meta.url));
+
+// Reject oversized files before any further validation: a news-image
+// entry must fit the 1 MiB limit, so a larger file is an error, not
+// something to copy through and discover later.
+const MAX_PNG_BYTES = 1_048_576;
+if (source.length > MAX_PNG_BYTES) {
+  fail(
+    `entry.png is ${source.length} bytes, over the ${MAX_PNG_BYTES}-byte limit`,
+  );
+}
 validatePng(source);
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
